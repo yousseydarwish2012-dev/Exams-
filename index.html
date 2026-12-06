@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امتحانات الصف الثالث الإعدادي</title>
+<style>
+:root{--navy:#153b63;--blue:#2877bd;--pale:#edf6ff;--green:#16834b;--red:#c73535;--ink:#172638}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#123456,#246da5);color:#fff;padding:26px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 8px}header p{margin:0;color:#e5f2ff}
+main{max-width:900px;margin:20px auto;padding:0 12px}
+.panel,.question{background:#fff;border:1px solid #dce5ef;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 16px #163b6310}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #c9d6e4;background:white}
+button{background:var(--navy);color:#fff;border:0;cursor:pointer;font-weight:bold}
+button.secondary{background:#e8f1fa;color:var(--navy)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#53677d;font-size:14px;margin:12px 0}
+.question h3{font-size:18px;line-height:1.8;margin:0 0 12px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+.option{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid #d7e2ed;border-radius:11px;background:#fbfdff;cursor:pointer;line-height:1.7}
+.option input{margin-top:5px;accent-color:var(--blue)}
+.option.correct{border-color:var(--green);background:#eaf8f0}
+.option.wrong{border-color:var(--red);background:#fff0f0}
+.feedback{font-weight:bold;margin-top:10px;min-height:24px}
+.good{color:var(--green)}.bad{color:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#result{font-size:18px;font-weight:bold;padding:16px;background:#eaf3fc;border-radius:12px;display:none}
+.note{font-size:13px;color:#68798b;line-height:1.8}
+footer{text-align:center;color:#6b7d90;padding:25px}
+@media(max-width:520px){header h1{font-size:20px}.panel,.question{padding:14px}.question h3{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>الامتحانات الإلكترونية</h1>
+  <p>الصف الثالث الإعدادي — الفصل الدراسي الأول</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="controls">
+      <label>المادة<select id="subject"><option>اللغة العربية</option><option disabled>اللغة الإنجليزية — قيد التجهيز</option><option disabled>الرياضيات — قيد التجهيز</option><option disabled>العلوم — قيد التجهيز</option><option disabled>الدراسات الاجتماعية — قيد التجهيز</option></select></label>
+      <label>النموذج<select id="model"><option>النموذج الأول</option><option disabled>النماذج الأخرى — قيد التجهيز</option></select></label>
+      <label>طريقة التصحيح<select id="mode"><option value="instant">تصحيح فوري بعد كل إجابة</option><option value="end">تصحيح في نهاية الامتحان</option></select></label>
+    </div>
+    <div class="meta"><span>النسخة الحالية: عربي — النموذج الأول</span><span id="progress">تمت الإجابة: 0 / 12</span></div>
+    <p class="note">هذه نسخة تشغيل أولية: الأسئلة الاختيارية التي لها إجابة محددة في نموذج الإجابة تُصحَّح تلقائيًا. أسئلة التعبير والإجابات المقالية لا تُقيَّم آليًا.</p>
+  </section>
+
+  <div id="questions"></div>
+  <div class="actions">
+    <button id="finish">إنهاء الامتحان وعرض النتيجة</button>
+    <button class="secondary" id="reset">إعادة المحاولة</button>
+  </div>
+  <div id="result"></div>
+</main>
+<footer>تم إعداد هذه النسخة اعتمادًا على الملف المرفوع.</footer>
+<script>
+const questions = [
+{n:3,t:'مرادف «التكدس» الواردة في سياق الفقرة:',o:['الانتشار','الاقتراب','الازدحام','الالتقاء'],a:2},
+{n:7,t:'مضاد «تمحيص» الواردة في سياق الفقرة:',o:['تلخيص','سطحية','إجمال','تعديل'],a:1},
+{n:8,t:'الفكرة الرئيسة التي تدور حولها فقرة «أفضل النعم»:',o:['أهمية التعلم في اكتساب الخبرات المتنوعة','أهمية الحياد في إصدار الأحكام على الآخرين','خطورة الشائعات على المجتمع في العصر الحديث','أثر التفكير السليم في بناء شخصية الإنسان وقراراته'],a:3},
+{n:9,t:'ما دلالة كلمة «مبتسرة» الواردة في سياق الفقرة؟',o:['الإشادة بالأحكام واعتبارها دليلًا على سرعة البديهة','التنفير من التسرع في إصدار أحكام ناقصة غير موضوعية','بيان قدرة بعض الناس على إصدار أحكام سريعة','إثارة فضول القارئ للبحث عن الدوافع وراء إصدار الأحكام'],a:1},
+{n:12,t:'مفرد «خلصائه» الواردة في سياق النص:',o:['خالص','خليص','مخلص','خلاصة'],a:1},
+{n:13,t:'أي المواقف التالية يعد تطبيقًا أكثر نضجًا لفكرة الكاتب؟',o:['أن يستشير الإنسان الآخرين في كل أمر دون أن يفكر بنفسه','أن يرفض الإنسان آراء الآخرين حفاظًا على استقلال شخصيته','أن يفكر الإنسان في الأمر ثم يستفيد من مشورة المخلصين','أن يطلب الإنسان المشورة ممن يوافقون ميوله وشخصيته'],a:2},
+{n:14,t:'قول الكاتب «غير مدخرين رأيًا سليمًا ولا رشدًا قويمًا» يؤكد حرص الأصدقاء على:',o:['تقديم آرائهم وإن اختلفت في صوابها','تقديم النصيحة والرأي السديد دون بخل','الاحتفاظ بآرائهم حتى لا يسيئوا إلى مشاعر صديقهم','توجيه صديقهم إلى ما يوافق رغباته ويحقق له ما يريد'],a:1},
+{n:16,t:'معنى «مآربه» الواردة في البيت الثاني:',o:['علومه','تجاربه','حاجاته','أمواله'],a:2},
+{n:17,t:'الركيزة الأساسية التي يجري عليها علم الإنسان وتجاربه هي:',o:['كثرة القراءة والاطلاع','الترحال والسفر خارج البلاد','توجيهات الآباء والأجداد','العقل الواعي المتأمل'],a:3},
+{n:18,t:'الجمال في قول الشاعر «يزين الفتى في الناس صحة عقله» تصوير:',o:['صحة العقل بفضيلة تجعل صاحبها أكثر قدرة على تحقيق مآربه','العقل السليم بنعمة يعطيها الله لمن يشاء من عباده','العقل السليم بالزينة التي تجمل الإنسان','الفتى بإنسان يكتسب محبة الناس جمال مظهره وحسن سلوكه'],a:2},
+{n:19,t:'إعراب كلمة «منطلقًا» في سياق الفقرة:',o:['حال منصوبة','مفعول به ثان','مفعول مطلق','مفعول لأجله'],a:1},
+{n:20,t:'كلمة «مرآة» الواردة في الفقرة السابقة:',o:['اسم آلة مشتق على وزن مفعال','اسم آلة جامد على وزن مفعل','اسم آلة مشتق على وزن مفعلة','صيغة مبالغة على وزن مفعال'],a:2}
+];
+const host=document.getElementById('questions');
+const chosen={};
+function render(){
+ host.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='question';card.id='q'+q.n;
+  card.innerHTML=`<h3>السؤال ${q.n}: ${q.t}</h3><div class="options"></div><div class="feedback" aria-live="polite"></div>`;
+  const opts=card.querySelector('.options');
+  q.o.forEach((v,j)=>{
+   const lab=document.createElement('label');lab.className='option';
+   lab.innerHTML=`<input type="radio" name="q${q.n}" value="${j}"><span>${'أبجد'[j]}) ${v}</span>`;
+   const inp=lab.querySelector('input');
+   inp.addEventListener('change',()=>{chosen[q.n]=j;updateProgress();if(document.getElementById('mode').value==='instant')markOne(q,card,j);});
+   opts.appendChild(lab);
+  });
+  host.appendChild(card);
+ });
+ updateProgress();document.getElementById('result').style.display='none';
+}
+function updateProgress(){document.getElementById('progress').textContent=`تمت الإجابة: ${Object.keys(chosen).length} / ${questions.length}`;}
+function markOne(q,card,val){
+ const labs=[...card.querySelectorAll('.option')];labs.forEach((l,i)=>{l.classList.remove('correct','wrong');if(i===q.a)l.classList.add('correct');if(i===val&&val!==q.a)l.classList.add('wrong');});
+ card.querySelector('.feedback').innerHTML=val===q.a?'<span class="good">✓ إجابة صحيحة</span>':'<span class="bad">✗ إجابة غير صحيحة — الإجابة الصحيحة: '+('أبجد'[q.a])+') '+q.o[q.a]+'</span>';
+}
+document.getElementById('finish').onclick=()=>{
+ let score=0;
+ questions.forEach(q=>{const card=document.getElementById('q'+q.n);if(chosen[q.n]!==undefined){if(chosen[q.n]===q.a)score++;markOne(q,card,chosen[q.n]);}else{card.querySelector('.feedback').innerHTML='<span class="bad">لم تتم الإجابة</span>';card.querySelectorAll('.option')[q.a].classList.add('correct');}});
+ const r=document.getElementById('result');r.style.display='block';r.textContent=`نتيجتك: ${score} من ${questions.length} — ${Math.round(score/questions.length*100)}٪`;
+ r.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('reset').onclick=()=>{Object.keys(chosen).forEach(k=>delete chosen[k]);render();window.scrollTo({top:0,behavior:'smooth'});};
+render();
+</script>
+</body>
+</html>
